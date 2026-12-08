@@ -8,6 +8,13 @@ __global__ void printHello(){
                 ,blockId , threadId);
 }
 
+__global__ void printTid(){
+    int blockId = blockIdx.x;
+    int threadId = threadIdx.x;
+    int tid = threadId + gridDim.x * blockDim.x * blockId;
+    printf("Hello from GPU tid = %d \n", tid);
+}
+
 int main(){
     dim3 gridSize(2);
     dim3 blockSize(4);
@@ -15,6 +22,9 @@ int main(){
     printHello<<<gridSize, blockSize>>>();
     cudaDeviceSynchronize();
 
-    printf("Host device end.\n");
+    printf("Host device step1 end.\n");
+
+    printTid<<<gridSize, blockSize>>>();
+    printf("Host device step2 end.\n");
     return 0;
 }
