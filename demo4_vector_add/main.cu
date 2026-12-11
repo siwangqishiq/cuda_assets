@@ -21,12 +21,12 @@ void setupGpu(){
 
 __global__ void add(float *input_a, float *input_b,const int N,float *output){
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
-    
-    printf("block idx %d threadid %d\n", blockIdx.x, threadIdx.x);
+
+    // printf("block idx %d threadid %d\n", blockIdx.x, threadIdx.x);
     if(tid < N){
         output[tid] = input_a[tid] + input_b[tid];
     }
-    printf("block tid %d N = %d\n", tid , N);
+    // printf("block tid %d N = %d\n", tid , N);
 }
 
 int main(){
@@ -45,6 +45,14 @@ int main(){
     float *input_b_device;
     float *output_device;
 
+    cudaEvent_t start;
+    cudaEvent_t stop;
+
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    cudaEventRecord(start);
+
     size_t sizeInByte = size * sizeof(float);
     cudaMalloc(&input_a_device, sizeInByte);
     cudaMalloc(&input_b_device, sizeInByte);
@@ -54,12 +62,24 @@ int main(){
     cudaMemcpy(input_b_device, input_b, sizeInByte, cudaMemcpyHostToDevice);
     cudaMemset(output_device, 0, sizeInByte);
 
-    add<<<8,size>>>(input_a_device, input_b_device, size, output_device);
+    dim3 gridSize(32,1,1);
+    dim3 blockSize(size/32,1,1);
+    add<<<gridSize,blockSize>>>(input_a_device, input_b_device, size, output_device);
+
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+
+    float elapsed = 0.0f;
+    cudaEventElapsedTime(&elapsed, start, stop);
+    printf("Kernel time: %f ms", elapsed);
 
     cudaDeviceSynchronize();
 
     float output[size];
     cudaMemcpy(output, output_device, sizeInByte, cudaMemcpyDeviceToHost);
+
+    cudaEventDestroy(start);
+    cudaEventDestroy(stop);
 
     cudaFree(input_a_device);
     cudaFree(input_b_device);
