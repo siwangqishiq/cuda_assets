@@ -5,7 +5,19 @@
 using namespace std;
 
 __global__ void kernel_two_sum(int *device_input_num,const int target, const int N, int *output){
-    printf("output value %d, %d \n",output[0], output[1]);
+    // printf("output value %d, %d \n",output[0], output[1]);
+    for(int i = 0 ; i < N; i++){
+        int a = device_input_num[i];
+        for(int j = 0; j < N ;j++){
+            if(i != j){
+                if(a + device_input_num[j] == target){
+                    output[0] = i;
+                    output[1] = j;
+                    return;
+                }
+            }
+        }//end for j
+    }//end for i
 }
 
 vector<int> twoSum(vector<int>& nums, int target) {
@@ -22,7 +34,7 @@ vector<int> twoSum(vector<int>& nums, int target) {
     cudaMalloc(&device_output,  2 * sizeof(int));
     cudaMemcpy(device_output, output, 2 * sizeof(int), cudaMemcpyHostToDevice);
 
-    kernel_two_sum<<<1,1>>>(device_input_num , target , 1, device_output);
+    kernel_two_sum<<<1,1>>>(device_input_num , target , numSize, device_output);
 
     cudaDeviceSynchronize();
 
