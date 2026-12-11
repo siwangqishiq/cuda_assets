@@ -71,7 +71,7 @@ int main(){
 
     float elapsed = 0.0f;
     cudaEventElapsedTime(&elapsed, start, stop);
-    printf("Kernel time: %f ms", elapsed);
+    printf("Kernel time: %f ms\n", elapsed);
 
     cudaDeviceSynchronize();
 
