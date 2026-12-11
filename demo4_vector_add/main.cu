@@ -21,10 +21,12 @@ void setupGpu(){
 
 __global__ void add(float *input_a, float *input_b,const int N,float *output){
     int tid = blockIdx.x * blockDim.x + threadIdx.x;
-
+    
+    printf("block idx %d threadid %d\n", blockIdx.x, threadIdx.x);
     if(tid < N){
         output[tid] = input_a[tid] + input_b[tid];
     }
+    printf("block tid %d N = %d\n", tid , N);
 }
 
 int main(){
