@@ -37,7 +37,8 @@ vector<int> twoSum(vector<int>& nums, int target) {
     kernel_two_sum<<<1,1>>>(device_input_num , target , numSize, device_output);
 
     cudaDeviceSynchronize();
-
+    cudaMemcpy(output, device_output, 2 * sizeof(int), cudaMemcpyDeviceToHost);
+    
     return {output[0],output[1]};
 }
 
