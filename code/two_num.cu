@@ -4,13 +4,29 @@
 
 using namespace std;
 
-__global__ void kernel_two_sum(int *device_input_num,const int target, const int N, int *output){
+__global__ void kernel_two_sum2(int *device_input_num,const int target, const int N, int *output){
     // printf("output value %d, %d \n",output[0], output[1]);
     for(int i = 0 ; i < N; i++){
         int a = device_input_num[i];
         for(int j = 0; j < N ;j++){
             if(i != j){
                 if(a + device_input_num[j] == target){
+                    output[0] = i;
+                    output[1] = j;
+                    return;
+                }
+            }
+        }//end for j
+    }//end for i
+}
+
+__global__ void kernel_two_sum(int *device_input_num,const int target, const int N, int *output){
+    int tid = blockDim.x * blockIdx.x + threadIdx.x;
+    int stride = blockDim.x;
+    for(int i = tid ; i< N ; i+= stride){
+        for(int j = 0; j < N ;j++){
+            if(i != j){
+                if(device_input_num[i] + device_input_num[j] == target){
                     output[0] = i;
                     output[1] = j;
                     return;
@@ -34,14 +50,16 @@ vector<int> twoSum(vector<int>& nums, int target) {
     cudaMalloc(&device_output,  2 * sizeof(int));
     cudaMemcpy(device_output, output, 2 * sizeof(int), cudaMemcpyHostToDevice);
 
-    kernel_two_sum<<<1,1>>>(device_input_num , target , numSize, device_output);
+    dim3 gridSize((numSize - 1) /32 + 1,1,1);
+    dim3 blockSize(32,1,1);
+
+    kernel_two_sum<<<gridSize,blockSize>>>(device_input_num , target , numSize, device_output);
 
     cudaDeviceSynchronize();
     cudaMemcpy(output, device_output, 2 * sizeof(int), cudaMemcpyDeviceToHost);
-    
+
     return {output[0],output[1]};
 }
-
 
 int main(){
     vector<int> nums = {2,7,11,15};
