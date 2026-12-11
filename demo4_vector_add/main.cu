@@ -16,7 +16,7 @@ void setupGpu(){
     cudaDeviceProp prop;
     cudaGetDeviceProperties(&prop, deviceIndex);
 
-    printf("Device name : %s",prop.name);
+    printf("Device name : %s\n",prop.name);
 }
 
 __global__ void add(float *input_a, float *input_b,const int N,float *output){
@@ -52,7 +52,7 @@ int main(){
     cudaMemcpy(input_b_device, input_b, sizeInByte, cudaMemcpyHostToDevice);
     cudaMemset(output_device, 0, sizeInByte);
 
-    add<<<1,size>>>(input_a_device, input_b_device, size, output_device);
+    add<<<8,size>>>(input_a_device, input_b_device, size, output_device);
 
     cudaDeviceSynchronize();
 
@@ -64,7 +64,7 @@ int main(){
     cudaFree(output_device);
 
     for(int i = 0 ; i < 20; i++){
-        printf("output[%d] = %f", i , output[i]);
+        printf("output[%d] = %f \n", i , output[i]);
     }
 
     return 0;
